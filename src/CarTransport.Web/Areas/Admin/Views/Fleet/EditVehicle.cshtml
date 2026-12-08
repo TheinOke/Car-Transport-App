@@ -1,0 +1,12 @@
+@model AddVehicleInput
+@{
+    ViewData["Title"] = "Edit car";
+}
+
+<h1>Edit car</h1>
+<form asp-action="EditVehicle" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_VehicleFields" model="Model" />
+    <button class="btn btn-primary" type="submit">Save car</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

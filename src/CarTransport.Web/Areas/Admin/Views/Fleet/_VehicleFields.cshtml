@@ -1,0 +1,19 @@
+@model AddVehicleInput
+
+<div class="mb-3">
+    <label asp-for="RegistrationNumber" class="form-label"></label>
+    <input asp-for="RegistrationNumber" class="form-control" />
+</div>
+<div class="mb-3">
+    <label asp-for="VehicleModelId" class="form-label"></label>
+    <select asp-for="VehicleModelId" asp-items="Model.VehicleModels" class="form-select"><option value="">Choose a car model</option></select>
+    <a asp-controller="CarModels" asp-action="Create">Add a model to the catalog</a>
+</div>
+<div class="mb-3">
+    <label asp-for="BranchId" class="form-label"></label>
+    <select asp-for="BranchId" asp-items="Model.Branches" class="form-select"><option value="">Choose a branch</option></select>
+</div>
+<div class="mb-3">
+    <label asp-for="PassengerCapacity" class="form-label"></label>
+    <input asp-for="PassengerCapacity" class="form-control" min="1" max="255" />
+</div>

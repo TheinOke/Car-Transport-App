@@ -1,0 +1,48 @@
+@model IReadOnlyList<VehicleModel>
+@{
+    ViewData["Title"] = "Car models and rates";
+}
+
+<h1>Car models and rates</h1>
+@if (TempData["Error"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+@if (TempData["Message"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+<p><a class="btn btn-primary" asp-action="Create">Add car model</a></p>
+@if (Model.Count == 0)
+{
+    <p>Add a brand and model with hourly and daily rates before accepting new booking requests.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Brand</th><th>Model</th><th>Car type</th><th>Hourly (MMK)</th><th>Daily (MMK)</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model)
+            {
+                <tr><td>@row.Brand</td><td>@row.Model</td><td>@row.VehicleType.Name</td>
+                    <td>@row.HourlyRate.ToString("N2")</td><td>@row.DailyRate.ToString("N2")</td>
+                    <td>@(row.IsActive ? "Active" : "Archived")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@row.VehicleModelId">Edit</a>
+                        @if (row.IsActive)
+                        {
+                            <a class="link-danger ms-2" asp-action="Delete" asp-route-id="@row.VehicleModelId">Delete</a>
+                        }
+                        else
+                        {
+                            <form class="d-inline ms-2" asp-action="Restore" asp-route-id="@row.VehicleModelId" method="post">
+                                <button class="btn btn-link p-0" type="submit">Restore</button>
+                            </form>
+                        }
+                    </td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

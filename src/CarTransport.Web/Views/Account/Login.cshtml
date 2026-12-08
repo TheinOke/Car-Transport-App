@@ -1,0 +1,20 @@
+@model CustomerLoginInput
+@{
+    ViewData["Title"] = "Customer sign-in";
+}
+
+<h1>Customer sign-in</h1>
+<form asp-action="Login" method="post" class="col-md-6">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="username" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+    <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-link">Create an account</a>
+</form>

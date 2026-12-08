@@ -29,7 +29,7 @@ services:
     volumes:
       - ./database:/database:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-l", "15", "-i", "/database/001-initial-schema.sql"]
+    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-l", "15", "-i", "/database/initialize.sql"]
 
 volumes:
   sqlserver-data:

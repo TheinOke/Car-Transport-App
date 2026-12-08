@@ -1,0 +1,56 @@
+@model AssignmentPage
+@{
+    ViewData["Title"] = "Assign reservation";
+    var reservation = Model.Reservation;
+}
+
+<h1>Assign reservation</h1>
+<p>Booking @Model.BookingReference · @(reservation.ModelDisplayName ?? reservation.RequestedVehicleType.Name) · @VehicleReservation.ServiceLabel(reservation.ServiceType)</p>
+<dl>
+    <dt>Schedule (Myanmar time)</dt>
+    <dd>@MyanmarTime.Format(reservation.StartsAtUtc) to @MyanmarTime.Format(reservation.EndsAtUtc)</dd>
+    @if (reservation.RequestedVehicleModelId.HasValue)
+    {
+        <dt>Fixed price</dt>
+        <dd>@reservation.BasePrice.ToString("N2") @Model.CurrencyCode</dd>
+    }
+    @if (reservation.ServiceType == VehicleReservation.Chauffeured)
+    {
+        <dt>Pickup address</dt>
+        <dd>@reservation.PickupAddress</dd>
+        <dt>Destination</dt>
+        <dd>@reservation.DestinationAddress</dd>
+    }
+    else
+    {
+        <dt>Pickup and return branch</dt>
+        <dd>@Model.BranchName</dd>
+    }
+</dl>
+<form asp-action="Assign" asp-route-id="@reservation.VehicleReservationId" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.VehicleId" class="form-label"></label>
+        <select asp-for="Input.VehicleId" asp-items="Model.Vehicles" class="form-select">
+            <option value="">Choose a car</option>
+        </select>
+    </div>
+    @if (reservation.ServiceType == VehicleReservation.Chauffeured)
+    {
+        <div class="mb-3">
+            <label asp-for="Input.DriverId" class="form-label"></label>
+            <select asp-for="Input.DriverId" asp-items="Model.Drivers" class="form-select">
+                <option value="">Assign later</option>
+            </select>
+        </div>
+    }
+    @if (reservation.ReservationStatus == VehicleReservation.Draft && reservation.RequestedVehicleModelId == null)
+    {
+        <div class="mb-3">
+            <label asp-for="Input.BasePrice" class="form-label">Quoted price (@Model.CurrencyCode)</label>
+            <input asp-for="Input.BasePrice" type="number" min="0.01" step="0.01" class="form-control" />
+        </div>
+    }
+    <button class="btn btn-primary" type="submit">Save assignment</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@reservation.BookingId">Cancel</a>
+</form>

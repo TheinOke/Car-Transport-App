@@ -1,16 +1,14 @@
-@model BookingDetailsViewModel
+@model IReadOnlyList<BookingListRowViewModel>
 @{
-    ViewData["Title"] = "Booking details";
+    ViewData["Title"] = "My bookings";
 }
 
-<h1>Booking @Model.BookingReference</h1>
-<p>Customer: @Model.CustomerName</p>
+<h1>My bookings</h1>
+<p><a class="btn btn-primary" asp-action="Create">Request a booking</a></p>
 
-<h2 class="h4 mt-4">Car reservations</h2>
-
-@if (Model.Reservations.Count == 0)
+@if (Model.Count == 0)
 {
-    <p>No cars have been added to this booking.</p>
+    <p>No bookings yet.</p>
 }
 else
 {
@@ -18,18 +16,22 @@ else
         <table class="table">
             <thead>
                 <tr>
-                    <th scope="col">Vehicle type</th>
-                    <th scope="col">Service</th>
-                    <th scope="col">Pickup time</th>
+                    <th scope="col">Booking reference</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Created (Myanmar time)</th>
+                    <th scope="col">Reservations</th>
+                    <th scope="col">Status</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var reservation in Model.Reservations)
+                @foreach (var booking in Model)
                 {
                     <tr>
-                        <td>@reservation.VehicleType</td>
-                        <td>@reservation.ServiceType</td>
-                        <td>@reservation.PickupTime.ToString("h:mm tt")</td>
+                        <td><a asp-action="Details" asp-route-id="@booking.BookingId">@booking.BookingReference</a></td>
+                        <td>@booking.CustomerName</td>
+                        <td>@MyanmarTime.Format(booking.CreatedAtUtc)</td>
+                        <td>@booking.ReservationCount</td>
+                        <td>@booking.Status</td>
                     </tr>
                 }
             </tbody>

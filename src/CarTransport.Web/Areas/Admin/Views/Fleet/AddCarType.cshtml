@@ -1,0 +1,15 @@
+@model AddCarTypeInput
+@{
+    ViewData["Title"] = "Add car type";
+}
+
+<h1>Add car type</h1>
+<form asp-action="AddCarType" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save car type</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

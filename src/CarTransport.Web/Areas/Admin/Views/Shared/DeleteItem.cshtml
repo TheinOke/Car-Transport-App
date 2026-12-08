@@ -1,0 +1,12 @@
+@model DeleteItemViewModel
+@{
+    ViewData["Title"] = "Delete " + Model.ItemType;
+}
+
+<h1>Delete @Model.ItemType</h1>
+<p>Remove <strong>@Model.ItemName</strong> from the active list?</p>
+<p>If this record is in use or has history, the app keeps the record and archives it when safe to do so.</p>
+<form asp-action="@Model.DeleteAction" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Confirm delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

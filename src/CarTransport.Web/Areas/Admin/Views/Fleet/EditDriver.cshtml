@@ -1,0 +1,12 @@
+@model AddDriverInput
+@{
+    ViewData["Title"] = "Edit driver";
+}
+
+<h1>Edit driver</h1>
+<form asp-action="EditDriver" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_DriverFields" model="Model" />
+    <button class="btn btn-primary" type="submit">Save driver</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

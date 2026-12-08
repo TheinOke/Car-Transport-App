@@ -1,0 +1,12 @@
+@model BookingSettings
+@{
+    ViewData["Title"] = "Booking settings";
+}
+
+<h1>Booking settings</h1>
+<dl>
+    <dt>Deposit</dt>
+    <dd>@(Model.DepositPercentage.ToString("0.##"))%</dd>
+    <dt>Self-drive turnaround</dt>
+    <dd>@Model.SelfDriveTurnaroundMinutes minutes</dd>
+</dl>

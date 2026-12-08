@@ -1,0 +1,89 @@
+@model DispatchBooking
+@{
+    ViewData["Title"] = "Dispatch details";
+}
+
+<h1>Booking @Model.Reference</h1>
+<p>Customer: @Model.CustomerName</p>
+<p>Booking status <strong>@Model.Status</strong></p>
+@if (TempData["Error"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+@if (TempData["Message"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+<p>Total @Model.Total.ToString("N2") @Model.Currency · Received @Model.Paid.ToString("N2") @Model.Currency</p>
+@if (Model.Total > Model.Paid)
+{
+    <form asp-action="RecordPayment" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <input type="hidden" name="submissionId" value="@Guid.NewGuid()" />
+        <label for="amount">Payment received (@Model.Currency)</label>
+        <input class="form-control w-auto" type="number" id="amount" name="amount" min="0.01" step="0.01" required />
+        <button class="btn btn-outline-primary" type="submit">Record payment</button>
+    </form>
+}
+@if (Model.Status == VehicleReservation.Draft && Model.Reservations.Any(row => row.Status == VehicleReservation.Draft))
+{
+    <form asp-action="Confirm" asp-route-id="@Model.Id" method="post" class="mb-3">
+        <button class="btn btn-primary" type="submit">Confirm booking</button>
+    </form>
+    <p>Assign each car and record the deposit before confirming.</p>
+}
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>Requested car</th><th>Service</th><th>Schedule (Myanmar time)</th><th>Status</th>
+            <th>Car</th><th>Driver</th><th>Price (@Model.Currency)</th><th>Action</th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Reservations)
+            {
+                <tr>
+                    <td>@row.Type</td>
+                    <td>@VehicleReservation.ServiceLabel(row.Service)</td>
+                    <td>@MyanmarTime.Format(row.Start)<br />to @MyanmarTime.Format(row.End)</td>
+                    <td>@row.Status</td>
+                    <td>@(row.Vehicle ?? "Unassigned")</td>
+                    <td>@(row.Service == VehicleReservation.SelfDrive ? "Self-drive" : row.Driver ?? "Unassigned")</td>
+                    <td>@(row.Status == VehicleReservation.Draft && row.Price == 0 ? "Pending quote" : row.Price.ToString("N2"))</td>
+                    <td>
+                        @if (row.Status is "Draft" or "Confirmed")
+                        {
+                            <a asp-action="Assign" asp-route-id="@row.Id">Assign</a>
+                        }
+                        <form asp-action="ChangeReservation" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 mt-1">
+                            <input type="hidden" name="reservationId" value="@row.Id" />
+                            @if (row.Status == VehicleReservation.Confirmed)
+                            {
+                                <button class="btn btn-sm btn-outline-primary" name="operation" value="start">
+                                    @(row.Service == VehicleReservation.SelfDrive ? "Hand over car" : "Start trip")
+                                </button>
+                            }
+                            @if (row.Status == VehicleReservation.Active)
+                            {
+                                <button class="btn btn-sm btn-outline-primary" name="operation" value="complete">
+                                    @(row.Service == VehicleReservation.SelfDrive ? "Check in car" : "Complete trip")
+                                </button>
+                            }
+                            @if (row.Status is VehicleReservation.Draft or VehicleReservation.Confirmed or VehicleReservation.Active)
+                            {
+                                <button class="btn btn-sm btn-outline-danger" name="operation" value="cancel">Cancel</button>
+                            }
+                            @if (row.Status == VehicleReservation.Cancelled && row.StartedAt.HasValue && !row.EndedAt.HasValue)
+                            {
+                                <button class="btn btn-sm btn-outline-primary" name="operation" value="return">
+                                    @(row.Service == VehicleReservation.SelfDrive ? "Record return" : "Record trip end")
+                                </button>
+                            }
+                            @if (row.Service == VehicleReservation.SelfDrive && row.EndedAt.HasValue && !row.ReadyAt.HasValue)
+                            {
+                                <button class="btn btn-sm btn-outline-primary" name="operation" value="ready">Mark car ready</button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<a asp-action="Index">Back to dispatch</a>

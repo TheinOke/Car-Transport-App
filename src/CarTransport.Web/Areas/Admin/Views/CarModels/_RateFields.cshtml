@@ -1,0 +1,10 @@
+@model CarRatesInput
+
+<div class="mb-3">
+    <label asp-for="HourlyRate" class="form-label"></label>
+    <input asp-for="HourlyRate" type="number" min="0.01" step="0.01" class="form-control" />
+</div>
+<div class="mb-3">
+    <label asp-for="DailyRate" class="form-label"></label>
+    <input asp-for="DailyRate" type="number" min="0.01" step="0.01" class="form-control" />
+</div>

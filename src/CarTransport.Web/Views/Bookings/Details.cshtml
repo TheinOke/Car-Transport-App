@@ -1,0 +1,54 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Booking details";
+}
+
+<h1>Booking @Model.BookingReference</h1>
+<p>Customer: @Model.CustomerName</p>
+
+<h2 class="h4 mt-4">Car reservations</h2>
+
+@if (Model.Reservations.Count == 0)
+{
+    <p>No cars have been added to this booking.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Car</th>
+                    <th scope="col">Service</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Start (Myanmar time)</th>
+                    <th scope="col">End (Myanmar time)</th>
+                    <th scope="col">Base price (@Model.CurrencyCode)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in Model.Reservations)
+                {
+                    <tr>
+                        <td>@reservation.VehicleType</td>
+                        <td>@VehicleReservation.ServiceLabel(reservation.ServiceType)</td>
+                        <td>@(reservation.ReservationStatus == VehicleReservation.Draft ? "Requested" : reservation.ReservationStatus)</td>
+                        <td>@MyanmarTime.Format(reservation.StartsAtUtc)</td>
+                        <td>@MyanmarTime.Format(reservation.EndsAtUtc)</td>
+                        <td>
+                            @(reservation.ReservationStatus == VehicleReservation.Draft && reservation.BasePrice == 0 ? "Pending quote" : reservation.BasePrice.ToString("N2"))
+                            @if (reservation.BillableUnits is int units && reservation.UnitRate is decimal rate)
+                            {
+                                var unit = reservation.BillingUnit == ReservationInput.Day ? "day" : "hour";
+                                <small class="d-block text-body-secondary">@units × @rate.ToString("N2") / @unit</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p>Total @Model.Reservations.Where(row => row.ReservationStatus != VehicleReservation.Cancelled).Sum(row => row.BasePrice).ToString("N2") @Model.CurrencyCode</p>
+}
+
+<p><a asp-action="Index">Back to bookings</a></p>

@@ -1,0 +1,12 @@
+@model AddCarModelInput
+@{
+    ViewData["Title"] = "Add car model";
+}
+
+<h1>Add car model</h1>
+<form asp-action="Create" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_ModelFields" model="Model" />
+    <button class="btn btn-primary" type="submit">Save car model</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

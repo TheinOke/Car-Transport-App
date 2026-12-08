@@ -1,3 +1,7 @@
+@{
+    var isAdminPage = ViewContext.RouteData.Values["area"]?.ToString() == "Admin"
+        || ViewContext.RouteData.Values["controller"]?.ToString() == "BookingSettings";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,22 +17,54 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CarTransport.Web</a>
+                @if (isAdminPage)
+                {
+                    <a class="navbar-brand" asp-area="Admin" asp-controller="Bookings" asp-action="Index">Car Transport Admin</a>
+                }
+                else
+                {
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Car Transport</a>
+                }
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Bookings" asp-action="Index">Bookings</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if (isAdminPage)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="Admin" asp-controller="Bookings" asp-action="Index">Dispatch</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="Admin" asp-controller="Fleet" asp-action="Index">Fleet and drivers</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="Admin" asp-controller="CarModels" asp-action="Index">Car models and rates</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="BookingSettings" asp-action="Index">Booking settings</a></li>
+                                <li class="nav-item">
+                                    <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="btn btn-link nav-link text-dark">Sign out</button>
+                                    </form>
+                                </li>
+                            }
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Customer site</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Bookings" asp-action="Create">Book a car</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Bookings" asp-action="Index">My bookings</a></li>
+                            @if (User.IsInRole(PortalAuthentication.CustomerRole))
+                            {
+                                <li class="nav-item ms-sm-auto">
+                                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="btn btn-link nav-link text-dark">Sign out</button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item ms-sm-auto"><a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Register</a></li>
+                            }
+                        }
                     </ul>
                 </div>
             </div>
@@ -42,7 +78,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - CarTransport.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - Car Transport - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

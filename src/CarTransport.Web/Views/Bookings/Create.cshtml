@@ -1,0 +1,49 @@
+@model CreateBookingViewModel
+@{
+    ViewData["Title"] = "Request a booking";
+    var choices = new { Model.VehicleModels, Model.Branches };
+}
+
+<h1>Request a booking</h1>
+<p>Choose a car model and a rate for each car. Enter all pickup and return times in Myanmar time.</p>
+<p>Hourly rates are charged per started hour. Daily rates are charged per started 24-hour period.</p>
+
+@if (Model.VehicleModels.Count == 0)
+{
+    <p class="alert alert-info">Car booking will be available once rates have been set for at least one model.</p>
+}
+
+<form asp-action="Create" method="post">
+    <input asp-for="DraftId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div id="reservation-list" class="row g-4 mb-4">
+        @for (var index = 0; index < Model.Reservations.Count; index++)
+        {
+            <fieldset class="col-lg-6" data-reservation>
+                <legend class="h5" data-reservation-title>Car @(index + 1)</legend>
+                @Html.EditorFor(booking => booking.Reservations[index], "ReservationInput", choices)
+                <button type="button" class="btn btn-outline-danger btn-sm" data-remove-car hidden>Remove car</button>
+            </fieldset>
+        }
+    </div>
+
+    <button type="button" id="add-car" class="btn btn-outline-primary" hidden>Add another car</button>
+    <button type="submit" class="btn btn-primary" disabled="@(Model.VehicleModels.Count == 0)">Send booking request</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+<template id="reservation-template">
+    <fieldset class="col-lg-6" data-reservation>
+        <legend class="h5" data-reservation-title>Car</legend>
+        @Html.EditorFor(booking => booking.ReservationTemplate, "ReservationInput", choices)
+        <button type="button" class="btn btn-outline-danger btn-sm" data-remove-car>Remove car</button>
+    </fieldset>
+</template>
+
+@section Scripts {
+    @if (Model.VehicleModels.Count > 0)
+    {
+        <script src="~/js/booking-reservations.js" asp-append-version="true"></script>
+    }
+}

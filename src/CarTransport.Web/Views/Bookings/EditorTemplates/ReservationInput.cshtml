@@ -1,0 +1,58 @@
+@model ReservationInput
+@{
+    var vehicleModels = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["VehicleModels"]!;
+    var branches = (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Branches"]!;
+}
+
+<div class="mb-3">
+    <label asp-for="VehicleModelId" class="form-label"></label>
+    <select asp-for="VehicleModelId" asp-items="vehicleModels" class="form-select">
+        <option value="">Select a car model</option>
+    </select>
+    <span asp-validation-for="VehicleModelId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="BillingUnit" class="form-label"></label>
+    <select asp-for="BillingUnit" class="form-select">
+        <option value="@ReservationInput.Hour">Hourly</option>
+        <option value="@ReservationInput.Day">Daily</option>
+    </select>
+    <span asp-validation-for="BillingUnit" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ServiceType" class="form-label"></label>
+    <select asp-for="ServiceType" class="form-select">
+        <option value="@VehicleReservation.Chauffeured">With driver</option>
+        <option value="@VehicleReservation.SelfDrive">Self-drive</option>
+    </select>
+    <span asp-validation-for="ServiceType" class="text-danger"></span>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label asp-for="StartsAtLocal" class="form-label"></label>
+        <input asp-for="StartsAtLocal" type="datetime-local" class="form-control" />
+        <span asp-validation-for="StartsAtLocal" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EndsAtLocal" class="form-label"></label>
+        <input asp-for="EndsAtLocal" type="datetime-local" class="form-control" />
+        <span asp-validation-for="EndsAtLocal" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="BranchId" class="form-label">Pickup branch (self-drive)</label>
+    <select asp-for="BranchId" asp-items="branches" class="form-select">
+        <option value="">Select a branch</option>
+    </select>
+    <span asp-validation-for="BranchId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="PickupAddress" class="form-label">Pickup address (with driver)</label>
+    <input asp-for="PickupAddress" class="form-control" />
+    <span asp-validation-for="PickupAddress" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DestinationAddress" class="form-label">Destination address (with driver)</label>
+    <input asp-for="DestinationAddress" class="form-control" />
+    <span asp-validation-for="DestinationAddress" class="text-danger"></span>
+</div>

@@ -1,0 +1,13 @@
+@model AddCarModelInput
+@{
+    ViewData["Title"] = "Edit car model";
+}
+
+<h1>Edit @ViewData["CarModel"]</h1>
+<p>Saved bookings keep their original model name and rates.</p>
+<form asp-action="Edit" method="post" class="col-md-7">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <partial name="_ModelFields" model="Model" />
+    <button class="btn btn-primary" type="submit">Save model</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

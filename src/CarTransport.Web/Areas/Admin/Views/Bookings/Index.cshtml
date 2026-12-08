@@ -1,0 +1,30 @@
+@model IReadOnlyList<BookingListRowViewModel>
+@{
+    ViewData["Title"] = "Dispatch bookings";
+}
+
+<h1>Dispatch bookings</h1>
+@if (Model.Count == 0)
+{
+    <p>No bookings have been submitted.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Booking</th><th>Customer</th><th>Received (Myanmar time)</th><th>Reservations</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@booking.BookingId">@booking.BookingReference</a></td>
+                        <td>@booking.CustomerName</td>
+                        <td>@MyanmarTime.Format(booking.CreatedAtUtc)</td>
+                        <td>@booking.ReservationCount</td>
+                        <td>@booking.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

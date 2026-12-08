@@ -1,0 +1,17 @@
+@model LinkCarModelInput
+@{
+    ViewData["Title"] = "Link car model";
+}
+
+<h1>Link a model to @ViewData["RegistrationNumber"]</h1>
+<form asp-action="LinkModel" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="VehicleModelId" class="form-label"></label>
+        <select asp-for="VehicleModelId" asp-items="Model.VehicleModels" class="form-select">
+            <option value="">Choose a car model</option>
+        </select>
+        <span asp-validation-for="VehicleModelId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Link model</button>
+    <a asp-controller="CarModels" asp-action="Create" class="btn btn-link">Add a car model</a>
+</form>

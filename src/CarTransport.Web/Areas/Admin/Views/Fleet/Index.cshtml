@@ -1,0 +1,99 @@
+@model FleetViewModel
+@{
+    ViewData["Title"] = "Fleet and drivers";
+}
+
+<h1>Fleet and drivers</h1>
+@if (TempData["Error"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+@if (TempData["Message"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+<div class="row g-4">
+    <section class="col-lg-7">
+        <h2 class="h4">Vehicles</h2>
+        <p><a class="btn btn-primary" asp-action="AddVehicle">Add car</a>
+            <a class="btn btn-outline-secondary" asp-action="AddCarType">Add car type</a></p>
+        @if (Model.Vehicles.Count == 0)
+        {
+            <p>No vehicles have been added.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Registration</th><th>Type</th><th>Brand and model</th><th>Branch</th><th>Seats</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var vehicle in Model.Vehicles)
+                        {
+                            <tr><td>@vehicle.RegistrationNumber</td><td>@vehicle.VehicleType.Name</td>
+                                <td>
+                                    @if (vehicle.VehicleModel is { } carModel)
+                                    {
+                                        @carModel.DisplayName
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="LinkModel" asp-route-id="@vehicle.VehicleId">Link car model</a>
+                                    }
+                                </td>
+                                <td>@vehicle.Branch.Name</td><td>@vehicle.PassengerCapacity</td>
+                                <td>@(vehicle.IsActive ? "Active" : "Archived")</td>
+                                <td>
+                                    <a asp-action="EditVehicle" asp-route-id="@vehicle.VehicleId">Edit</a>
+                                    @if (vehicle.IsActive)
+                                    {
+                                        <a class="link-danger ms-2" asp-action="DeleteVehicle" asp-route-id="@vehicle.VehicleId">Delete</a>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="RestoreVehicle" asp-route-id="@vehicle.VehicleId" method="post" class="d-inline ms-2">
+                                            <button class="btn btn-link p-0" type="submit">Restore</button>
+                                        </form>
+                                    }
+                                </td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="col-lg-5">
+        <h2 class="h4">Drivers</h2>
+        <p><a class="btn btn-primary" asp-action="AddDriver">Add driver</a></p>
+        @if (Model.Drivers.Count == 0)
+        {
+            <p>No drivers have been added.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var driver in Model.Drivers)
+                        {
+                            <tr><td>@driver.FullName</td><td>@driver.Phone</td><td>@(driver.IsActive ? "Active" : "Archived")</td>
+                                <td>
+                                    <a asp-action="EditDriver" asp-route-id="@driver.DriverId">Edit</a>
+                                    @if (driver.IsActive)
+                                    {
+                                        <a class="link-danger ms-2" asp-action="DeleteDriver" asp-route-id="@driver.DriverId">Delete</a>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="RestoreDriver" asp-route-id="@driver.DriverId" method="post" class="d-inline ms-2">
+                                            <button class="btn btn-link p-0" type="submit">Restore</button>
+                                        </form>
+                                    }
+                                </td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
